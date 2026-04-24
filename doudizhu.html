@@ -379,7 +379,7 @@
         .last-played-cards .card {
             width: 70px;
             height: 100px;
-            margin-left: -40px;
+            margin-left: -20px;
         }
 
         .last-played-cards .card:first-child {
@@ -1046,6 +1046,12 @@
             }
             
             if (gameState.bidState.passCount >= 2 && gameState.bidState.maxBid > 0) {
+                setDizhu(gameState.bidState.bidder);
+                return;
+            }
+            
+            const totalBids = gameState.bidState.playerBids.filter(b => b !== -1).length;
+            if (totalBids === 3 && gameState.bidState.maxBid > 0) {
                 setDizhu(gameState.bidState.bidder);
                 return;
             }
