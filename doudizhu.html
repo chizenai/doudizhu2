@@ -320,6 +320,62 @@
             margin-top: 0;
         }
 
+        .player-area.left .played-cards,
+        .player-area.right .played-cards {
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .player-area.left .played-cards .card,
+        .player-area.right .played-cards .card {
+            width: 50px;
+            height: 70px;
+            margin-left: 0;
+            margin-top: -50px;
+        }
+
+        .player-area.left .played-cards .card:first-child,
+        .player-area.right .played-cards .card:first-child {
+            margin-top: 0;
+        }
+
+        .player-area.left .played-cards .card-value,
+        .player-area.right .played-cards .card-value {
+            font-size: 16px;
+        }
+
+        .player-area.left .played-cards .card-suit,
+        .player-area.right .played-cards .card-suit {
+            font-size: 18px;
+        }
+
+        .player-area.left .pass-indicator,
+        .player-area.right .pass-indicator {
+            font-size: 16px;
+            padding: 5px 15px;
+        }
+
+        .bid-info {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-size: 18px;
+            font-weight: bold;
+            z-index: 500;
+            display: none;
+        }
+
+        .player-bid {
+            color: #f1c40f;
+            font-size: 14px;
+            margin-right: 5px;
+        }
+
         .cards-count {
             color: #f1c40f;
             font-size: 14px;
@@ -401,14 +457,14 @@
         </div>
 
         <div class="player-area left">
-            <div class="player-name" id="player1Name">电脑甲 <span class="dizhu-icon" id="player1Dizhu"></span></div>
+            <div class="player-name" id="player1Name">电脑甲 <span class="player-bid" id="player1Bid"></span><span class="dizhu-icon" id="player1Dizhu"></span></div>
             <div class="player-cards" id="player1Cards"></div>
             <div class="cards-count" id="player1Count">剩余: 17张</div>
             <div class="played-cards" id="player1Played"></div>
         </div>
 
         <div class="player-area right">
-            <div class="player-name" id="player2Name">电脑乙 <span class="dizhu-icon" id="player2Dizhu"></span></div>
+            <div class="player-name" id="player2Name">电脑乙 <span class="player-bid" id="player2Bid"></span><span class="dizhu-icon" id="player2Dizhu"></span></div>
             <div class="player-cards" id="player2Cards"></div>
             <div class="cards-count" id="player2Count">剩余: 17张</div>
             <div class="played-cards" id="player2Played"></div>
@@ -422,7 +478,7 @@
 
         <div class="player-area bottom">
             <div class="played-cards" id="player0Played"></div>
-            <div class="player-name" id="player0Name">玩家 <span class="dizhu-icon" id="player0Dizhu"></span></div>
+            <div class="player-name" id="player0Name">玩家 <span class="player-bid" id="player0Bid"></span><span class="dizhu-icon" id="player0Dizhu"></span></div>
             <div class="player-cards" id="player0Cards"></div>
             <div class="cards-count" id="player0Count">剩余: 17张</div>
         </div>
@@ -486,7 +542,8 @@
                 currentBid: 0,
                 maxBid: 0,
                 bidder: -1,
-                passCount: 0
+                passCount: 0,
+                playerBids: [-1, -1, -1]
             },
             gamePhase: 'waiting',
             selectedCards: [],
@@ -792,6 +849,20 @@
             }
         }
 
+        function updatePlayerBids() {
+            for (let i = 0; i < 3; i++) {
+                const bidEl = document.getElementById(`player${i}Bid`);
+                const bid = gameState.bidState.playerBids[i];
+                if (bid === -1) {
+                    bidEl.textContent = '';
+                } else if (bid === 0) {
+                    bidEl.textContent = '(不叫)';
+                } else {
+                    bidEl.textContent = `(${bid}分)`;
+                }
+            }
+        }
+
         function updateButtons() {
             const controlButtons = document.getElementById('controlButtons');
             const bidButtons = document.getElementById('bidButtons');
@@ -823,6 +894,8 @@
         function bid(score) {
             if (gameState.gamePhase !== 'bidding' || gameState.currentPlayer !== 0) return;
             
+            gameState.bidState.playerBids[0] = score;
+            
             if (score > gameState.bidState.maxBid) {
                 gameState.bidState.maxBid = score;
                 gameState.bidState.bidder = 0;
@@ -833,6 +906,7 @@
                 showMessage('玩家不叫');
             }
             
+            updatePlayerBids();
             nextBid();
         }
 
@@ -870,6 +944,8 @@
                 score = 1;
             }
             
+            gameState.bidState.playerBids[playerIndex] = score;
+            
             if (score > gameState.bidState.maxBid) {
                 gameState.bidState.maxBid = score;
                 gameState.bidState.bidder = playerIndex;
@@ -880,6 +956,7 @@
                 showMessage(`电脑${playerIndex === 1 ? '甲' : '乙'}不叫`);
             }
             
+            updatePlayerBids();
             setTimeout(nextBid, 1000);
         }
 
@@ -1311,7 +1388,8 @@
                     currentBid: 0,
                     maxBid: 0,
                     bidder: -1,
-                    passCount: 0
+                    passCount: 0,
+                    playerBids: [-1, -1, -1]
                 },
                 gamePhase: 'bidding',
                 selectedCards: [],
@@ -1334,6 +1412,7 @@
             renderPlayerCards(2);
             renderDizhuCards(false);
             updateDizhuIcon();
+            updatePlayerBids();
             updateButtons();
             
             showMessage('游戏开始，请叫地主！');
