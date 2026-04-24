@@ -69,10 +69,21 @@
             transition: transform 0.2s, box-shadow 0.2s;
             position: relative;
             box-shadow: 2px 2px 8px rgba(0,0,0,0.3);
-            margin-left: -50px;
         }
 
-        .card:first-child {
+        .player-cards .card {
+            margin-left: -30px;
+        }
+
+        .player-cards .card:first-child {
+            margin-left: 0;
+        }
+
+        .played-cards .card {
+            margin-left: -40px;
+        }
+
+        .played-cards .card:first-child {
             margin-left: 0;
         }
 
@@ -946,7 +957,6 @@
             gameState.selectedCards = [];
             
             renderPlayerCards(0);
-            clearOtherPlayed();
             renderPlayedCards(0, selectedCards);
             
             if (gameState.players[0].length === 0) {
@@ -976,6 +986,7 @@
                 gameState.lastPlayer = -1;
                 gameState.lastPlayed = null;
                 gameState.passCount = 0;
+                clearAllPlayed();
             }
             
             gameState.currentPlayer = (gameState.currentPlayer + 1) % 3;
@@ -1042,7 +1053,6 @@
                 gameState.passCount = 0;
                 
                 renderPlayerCards(playerIndex);
-                clearOtherPlayed();
                 renderPlayedCards(playerIndex, playedCards);
                 
                 if (gameState.players[playerIndex].length === 0) {
@@ -1213,11 +1223,9 @@
             });
         }
 
-        function clearOtherPlayed() {
+        function clearAllPlayed() {
             for (let i = 0; i < 3; i++) {
-                if (i !== gameState.currentPlayer) {
-                    document.getElementById(`player${i}Played`).innerHTML = '';
-                }
+                document.getElementById(`player${i}Played`).innerHTML = '';
             }
         }
 
