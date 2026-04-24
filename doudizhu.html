@@ -355,6 +355,48 @@
             padding: 5px 15px;
         }
 
+        .last-played-area {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-width: 200px;
+            min-height: 120px;
+            z-index: 20;
+        }
+
+        .last-played-cards {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100px;
+        }
+
+        .last-played-cards .card {
+            width: 70px;
+            height: 100px;
+            margin-left: -40px;
+        }
+
+        .last-played-cards .card:first-child {
+            margin-left: 0;
+        }
+
+        .last-played-player {
+            color: #fff;
+            font-size: 14px;
+            font-weight: bold;
+            margin-top: 10px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+            background: rgba(0, 0, 0, 0.5);
+            padding: 5px 15px;
+            border-radius: 15px;
+        }
+
         .bid-info {
             position: absolute;
             top: 20px;
@@ -474,6 +516,11 @@
             <div class="dizhu-card">底牌</div>
             <div class="dizhu-card">底牌</div>
             <div class="dizhu-card">底牌</div>
+        </div>
+
+        <div class="last-played-area" id="lastPlayedArea" style="display: none;">
+            <div class="last-played-cards" id="lastPlayedCards"></div>
+            <div class="last-played-player" id="lastPlayedPlayer"></div>
         </div>
 
         <div class="player-area bottom">
@@ -863,6 +910,32 @@
             }
         }
 
+        function getPlayerName(playerIndex) {
+            if (playerIndex === 0) return '玩家';
+            return playerIndex === 1 ? '电脑甲' : '电脑乙';
+        }
+
+        function renderLastPlayed() {
+            const area = document.getElementById('lastPlayedArea');
+            const cardsContainer = document.getElementById('lastPlayedCards');
+            const playerEl = document.getElementById('lastPlayedPlayer');
+            
+            if (gameState.lastPlayed && gameState.lastPlayer >= 0) {
+                area.style.display = 'flex';
+                cardsContainer.innerHTML = '';
+                
+                gameState.lastPlayed.cards.forEach(card => {
+                    cardsContainer.appendChild(createCardElement(card));
+                });
+                
+                const playerName = getPlayerName(gameState.lastPlayer);
+                const isDizhu = gameState.lastPlayer === gameState.dizhu;
+                playerEl.textContent = `${playerName}${isDizhu ? ' (地主)' : ''} 出牌`;
+            } else {
+                area.style.display = 'none';
+            }
+        }
+
         function updateButtons() {
             const controlButtons = document.getElementById('controlButtons');
             const bidButtons = document.getElementById('bidButtons');
@@ -1035,6 +1108,7 @@
             
             renderPlayerCards(0);
             renderPlayedCards(0, selectedCards);
+            renderLastPlayed();
             
             if (gameState.players[0].length === 0) {
                 gameOver(0);
@@ -1064,6 +1138,7 @@
                 gameState.lastPlayed = null;
                 gameState.passCount = 0;
                 clearAllPlayed();
+                renderLastPlayed();
             }
             
             gameState.currentPlayer = (gameState.currentPlayer + 1) % 3;
@@ -1131,6 +1206,7 @@
                 
                 renderPlayerCards(playerIndex);
                 renderPlayedCards(playerIndex, playedCards);
+                renderLastPlayed();
                 
                 if (gameState.players[playerIndex].length === 0) {
                     gameOver(playerIndex);
